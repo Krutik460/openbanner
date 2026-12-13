@@ -1,16 +1,17 @@
 /**
- * The app's three addresses. The landing page and the templates page live at
- * `/` and `/templates`; the editor lives at `/edit`, so browser Back leaves
- * the editor for the page the visitor came from.
+ * The app's addresses. The landing page, the templates page and the banner
+ * size guide live at `/`, `/templates` and `/linkedin-banner-size`; the editor
+ * lives at `/edit`, so browser Back leaves the editor for the page the visitor
+ * came from. Each address is built into its own HTML file (scripts/prerender.mjs),
+ * and any other path is a 404.
  */
-export type Route = 'home' | 'templates' | 'editor'
+export type Route = 'home' | 'templates' | 'guide' | 'editor'
 
-const PATHS: Record<Route, string> = { home: '/', templates: '/templates', editor: '/edit' }
+const PATHS: Record<Route, string> = { home: '/', templates: '/templates', guide: '/linkedin-banner-size', editor: '/edit' }
 
 export function routeOf(path: string = location.pathname): Route {
   const clean = path.replace(/\/+$/, '') || '/'
-  if (clean === PATHS.templates) return 'templates'
-  if (clean === PATHS.editor) return 'editor'
+  for (const route of Object.keys(PATHS) as Route[]) if (PATHS[route] === clean) return route
   return 'home'
 }
 

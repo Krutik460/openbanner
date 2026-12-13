@@ -3,9 +3,13 @@
   "name": "openbanner",
   "compatibility_date": "2026-10-01",
   "assets": {
-    // The Vite build, served as static files only: no Worker code runs. Unknown paths fall back to index.html.
+    // The Vite build, served as static files only: no Worker code runs.
+    // Every address has its own prerendered HTML file (scripts/prerender.mjs), so
+    // /templates serves templates.html and /templates/ redirects to /templates.
+    // Unknown paths get 404.html with a real 404 status, not the home page.
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
   },
   // Privacy first: no request logs are collected.
   "observability": { "enabled": false }

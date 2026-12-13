@@ -8,4 +8,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // The prerender build (src/entry-server.tsx) bundles every dependency, so the
+  // CSS imported by the font packages is handled by Vite rather than by Node.
+  ssr: { noExternal: true },
 })

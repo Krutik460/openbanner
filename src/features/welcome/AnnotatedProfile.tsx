@@ -110,11 +110,10 @@ export function AnnotatedProfile() {
 
   const avatarMid = px(a.y + a.d / 2)
   const nameMid = px(BARS.name.y + BARS.name.h / 2)
-  const height = px(CARD_HEIGHT)
 
   return (
     <div className="relative mx-auto w-full max-w-[760px]">
-      <div ref={ref} className="relative overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-24px_rgb(0_0_0/0.18)]" style={{ height }}>
+      <div ref={ref} className="relative overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-24px_rgb(0_0_0/0.18)]" style={{ aspectRatio: `${BANNER.width} / ${CARD_HEIGHT}` }}>
         {width > 0 && (
           <>
             <button

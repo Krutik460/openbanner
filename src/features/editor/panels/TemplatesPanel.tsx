@@ -20,7 +20,10 @@ export function useTemplateDocs(profile: Profile | null): { template: Template; 
     }
   }, [])
   return useMemo(
-    () => TEMPLATES.map((template) => ({ template, doc: instantiate(template, profile) })),
+    // Building a template measures its text on a canvas, which only exists in the
+    // browser. At build time (scripts/prerender.mjs) a blank stands in: thumbnails
+    // draw nothing until they know their width, so the HTML is the same either way.
+    () => TEMPLATES.map((template) => ({ template, doc: typeof document === 'undefined' ? blankDoc() : instantiate(template, profile) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [profile?.name, profile?.headline, fontsReady],
   )

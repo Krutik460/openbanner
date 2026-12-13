@@ -6,7 +6,9 @@ import { FONTS } from '@/lib/fonts'
 import { instantiate, TEMPLATES, type Template } from '@/lib/templates'
 import type { Device } from '@/lib/types'
 import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
-import { BannerThumb, enterEditor, REPO_URL } from './shared'
+import { BannerThumb, enterEditor, PageLink, REPO_URL } from './shared'
+
+const inlineLink = 'font-medium text-fg underline decoration-black/25 underline-offset-[3px] transition-colors hover:decoration-black/60'
 
 /** The templates shown under the hero, picked to show range; the rest live on the templates page. */
 const FEATURED = ['glow', 'poster', 'signature', 'midnight']
@@ -138,7 +140,11 @@ export function Features() {
           title="See what your photo covers"
           art={<CoverageIllustration />}
         >
-          You design on a preview of a LinkedIn profile, on desktop and on mobile. If text slips behind your photo, Openbanner tells you.
+          You design on a preview of a LinkedIn profile, on desktop and on mobile. If text slips behind your photo, Openbanner tells you.{' '}
+          <PageLink to="guide" className={inlineLink}>
+            See where the photo lands
+          </PageLink>
+          .
         </Tile>
         <Tile icon={<LayoutTemplate className="size-5 text-ink-purple" />} tint="bg-tint-purple" title="Start from a template" art={<TemplateFan />}>
           {TEMPLATES.length} starting points with placeholder text that is easy to replace. Or begin with a blank banner.
@@ -150,7 +156,11 @@ export function Features() {
           Drag, resize, rotate, snap to guides, select several things at once, undo anything. Keyboard shortcuts included.
         </Tile>
         <Tile icon={<Download className="size-5 text-ink-green" />} tint="bg-tint-green" title="Download in full quality">
-          PNG or JPG at 1584 × 396 or twice that, checked against LinkedIn's 8 MB limit. No watermark.
+          PNG or JPG at{' '}
+          <PageLink to="guide" className={inlineLink}>
+            LinkedIn's 1584 × 396 banner size
+          </PageLink>{' '}
+          or twice that, checked against the 8 MB limit. No watermark.
         </Tile>
       </div>
     </section>
