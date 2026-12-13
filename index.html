@@ -6,11 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Openbanner - free LinkedIn banner maker</title>
+    <title>Free LinkedIn banner maker with profile preview | Openbanner</title>
     <meta
       name="description"
-      content="A free, open design canvas for LinkedIn banners. See your banner on your profile as you design it. Free, no account, and your designs never leave your browser."
+      content="Design a LinkedIn banner on a preview of your own profile and see what your photo covers. Free, no sign-up, no watermark, and nothing leaves your browser."
     />
+    <!--
+      Someone with a saved design who opens the home page is taken straight to
+      the editor (src/store/persistence.ts). Hide the prerendered landing page
+      until that happens, so it does not flash first. App.tsx shows it again;
+      the timeout is a safety net in case the app fails to start.
+    -->
+    <script>
+      try {
+        if (location.pathname === '/' && localStorage.getItem('openbanner:current-design')) {
+          document.documentElement.dataset.resuming = ''
+          setTimeout(function () { delete document.documentElement.dataset.resuming }, 4000)
+        }
+      } catch (e) {}
+    </script>
+    <style>[data-resuming] #root { visibility: hidden }</style>
   </head>
   <body>
     <div id="root"></div>

@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './lib/fonts'
 import './index.css'
 import { App } from './App'
@@ -9,8 +9,15 @@ import { useView } from './store/view'
 // Handy in the console and for automated checks during development.
 if (import.meta.env.DEV) Object.assign(window, { __editor: useEditor, __view: useView })
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+// Pages built at deploy time (scripts/prerender.mjs) arrive with their HTML. Adopt
+// it instead of drawing it again, so nothing flickers or replays its entrance.
+const prerendered = root.firstElementChild !== null
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <App prerendered={prerendered} />
+  </StrictMode>
 )
+
+if (prerendered) hydrateRoot(root, app)
+else createRoot(root).render(app)

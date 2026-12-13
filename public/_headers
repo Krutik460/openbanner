@@ -1,0 +1,9 @@
+# Cloudflare static asset headers: https://developers.cloudflare.com/workers/static-assets/headers/
+
+# Belt and braces with the meta tag in edit.html: the editor is not a page to index.
+/edit
+  X-Robots-Tag: noindex
+
+# Vite puts a content hash in every file name under /assets, so they never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,12 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { StaticBanner } from '@/canvas/StaticBanner'
 import { BANNER } from '@/lib/constants'
+import { isModifiedClick, navigate, pathOf, type Route } from '@/lib/route'
 import type { BannerDoc } from '@/lib/types'
 import { openInEditor } from '@/store/persistence'
 import { requestProfileEdit } from '../editor/ProfileDetails'
 
 export const REPO_URL = 'https://github.com/Krutik460/openbanner'
+
+/**
+ * A link to another page of the site. It is a real `<a href>`, so crawlers and
+ * new tabs work; a plain click switches page in place. The popstate event lets
+ * the page and screen listeners pick up the new address, as if Back was pressed.
+ */
+export function PageLink({ to, className, children, 'aria-label': ariaLabel }: { to: Exclude<Route, 'editor'>; className?: string; children: ReactNode; 'aria-label'?: string }) {
+  return (
+    <a
+      href={pathOf(to)}
+      aria-label={ariaLabel}
+      className={className}
+      onClick={(e) => {
+        if (isModifiedClick(e)) return
+        e.preventDefault()
+        navigate(to)
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      }}
+    >
+      {children}
+    </a>
+  )
+}
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 

@@ -7,7 +7,8 @@ import { useEditor } from './editor'
 /**
  * Loads what this browser remembers and decides where the person lands.
  * Someone with a saved design opening the site goes straight back to it;
- * /templates always shows the templates page.
+ * /templates and the size guide always show themselves, since a visitor
+ * arriving there (often from a search result) asked for that page.
  */
 export async function restore(): Promise<void> {
   const editor = useEditor.getState()
@@ -23,7 +24,7 @@ export async function restore(): Promise<void> {
     // Storage unavailable (private mode, blocked): the app still works, it just will not remember.
   }
   if (doc) editor.openDoc(doc)
-  if (doc && route !== 'templates') {
+  if (doc && (route === 'home' || route === 'editor')) {
     navigate('editor', { replace: true })
     editor.setScreen('editor')
   } else {

@@ -2,35 +2,43 @@ import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 're
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Logo } from '@/components/ui'
 import { isModifiedClick, navigate, routeOf } from '@/lib/route'
-import { blankDoc } from '@/lib/templates'
+import { PAGE_META } from '@/lib/seo'
+import { blankDoc, TEMPLATES } from '@/lib/templates'
 import { useEditor } from '@/store/editor'
 import { resumeEditing } from '@/store/persistence'
 import { useTemplateDocs } from '../editor/panels/TemplatesPanel'
 import { AnnotatedProfile } from './AnnotatedProfile'
+import { BannerSizeGuide } from './BannerSizeGuide'
 import { Features, Privacy, TemplateStrip, TemplateTile } from './Sections'
-import { enterEditor, REPO_URL } from './shared'
+import { enterEditor, PageLink, REPO_URL } from './shared'
 
-type Page = 'home' | 'templates'
+/** `notFound` is only ever rendered at build time, into the static 404 page. */
+export type Page = 'home' | 'templates' | 'guide' | 'notFound'
 
-const TITLES: Record<Page, string> = { home: 'Openbanner - free LinkedIn banner maker', templates: 'Templates - Openbanner' }
-const pageOf = (): Page => (routeOf() === 'templates' ? 'templates' : 'home')
+const TITLES: Record<Exclude<Page, 'notFound'>, string> = { home: PAGE_META.home.title, templates: PAGE_META.templates.title, guide: PAGE_META.guide.title }
+const pageOf = (): Page => {
+  const route = routeOf()
+  return route === 'templates' || route === 'guide' ? route : 'home'
+}
 
 /**
- * The landing page and the templates page, switched with the History API so
- * Back works. `scroller` is the page's own scroll container, reset on each switch.
+ * The landing page, the templates page and the size guide, switched with the
+ * History API so Back works. `scroller` is the page's own scroll container,
+ * reset on each switch. `initial` is given when rendering at build time, where
+ * there is no address bar to read.
  */
-function usePage(scroller: RefObject<HTMLDivElement | null>) {
-  const [page, setPage] = useState<Page>(pageOf)
+function usePage(scroller: RefObject<HTMLDivElement | null>, initial?: Page) {
+  const [page, setPage] = useState<Page>(() => initial ?? pageOf())
   useEffect(() => {
     const onPop = () => setPage(pageOf())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   useEffect(() => {
-    document.title = TITLES[page]
+    if (page !== 'notFound') document.title = TITLES[page]
     scroller.current?.scrollTo({ top: 0 })
   }, [page, scroller])
-  const go = (next: Page) => {
+  const go = (next: Exclude<Page, 'notFound'>) => {
     navigate(next)
     setPage(next)
   }
@@ -49,19 +57,24 @@ const primary =
 const secondary =
   'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-white px-5 text-[15px] font-semibold text-fg shadow-[0_0_0_1px_rgb(0_0_0/0.12)] transition-[background-color,transform] duration-150 hover:bg-[#f7f7f5] active:scale-[0.98]'
 
-function Header({ onHome, onTemplates }: { onHome: () => void; onTemplates: () => void }) {
+const navLink = 'rounded-lg px-3 py-2 transition-colors hover:bg-black/[0.04] hover:text-fg max-sm:px-2'
+
+function Header() {
   // Someone who came here from the editor gets a way straight back to their design.
   const hasDesign = useEditor((s) => s.doc.elements.length > 0 || s.past.length > 0)
   return (
     <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-      <a href="/" onClick={spa(onHome)} aria-label="Openbanner home">
+      <PageLink to="home" aria-label="Openbanner home">
         <Logo className="text-[16px]" />
-      </a>
+      </PageLink>
       <nav className="flex items-center gap-1 text-sm font-medium text-muted">
-        <a href="/templates" onClick={spa(onTemplates)} className="rounded-lg px-3 py-2 transition-colors hover:bg-black/[0.04] hover:text-fg">
+        <PageLink to="templates" className={navLink}>
           Templates
-        </a>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-lg px-3 py-2 transition-colors hover:bg-black/[0.04] hover:text-fg">
+        </PageLink>
+        <PageLink to="guide" className={navLink}>
+          Size guide
+        </PageLink>
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className={`flex items-center gap-1 ${navLink} max-sm:hidden`}>
           GitHub <ArrowUpRight className="size-3.5" />
         </a>
         {hasDesign && (
@@ -126,15 +139,22 @@ function Home({ onTemplates }: { onTemplates: () => void }) {
   )
 }
 
-function TemplatesPage({ onHome }: { onHome: () => void }) {
+function TemplatesPage() {
   const templates = useTemplateDocs(null)
   return (
     <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-      <button type="button" onClick={onHome} className="flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
+      <PageLink to="home" className="flex w-fit items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
         <ArrowLeft className="size-4" /> Home
-      </button>
-      <h1 className="mt-6 text-[clamp(32px,4vw,48px)] leading-[1.08] font-extrabold tracking-[-0.04em]">Templates</h1>
-      <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-muted">Each one starts with placeholder text that is easy to replace. Pick one to open it in the editor.</p>
+      </PageLink>
+      <h1 className="mt-6 text-[clamp(32px,4vw,48px)] leading-[1.08] font-extrabold tracking-[-0.04em]">LinkedIn banner templates</h1>
+      <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-muted">
+        {TEMPLATES.length} free templates, each with placeholder text that is easy to replace and its text kept clear of your profile photo. Pick one to open it in
+        the editor, then download it at LinkedIn's{' '}
+        <PageLink to="guide" className="font-medium text-fg underline decoration-black/25 underline-offset-[3px] hover:decoration-black/60">
+          1584 × 396 banner size
+        </PageLink>
+        .
+      </p>
       <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         <li>
           <button
@@ -161,21 +181,58 @@ function TemplatesPage({ onHome }: { onHome: () => void }) {
   )
 }
 
-export function Welcome() {
+function NotFoundPage() {
+  return (
+    <section className="mx-auto max-w-2xl px-4 pt-[clamp(28px,8vh,96px)] text-center sm:px-6">
+      <p className="text-sm font-semibold text-subtle">404</p>
+      <h1 className="mt-3 text-[clamp(32px,4vw,48px)] leading-[1.08] font-extrabold tracking-[-0.04em]">This page doesn't exist</h1>
+      <p className="mt-4 text-[17px] leading-relaxed text-muted">The link may be old or mistyped. Everything Openbanner has is one click away:</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <PageLink to="home" className={primary}>
+          Make a banner <ArrowRight className="size-4" />
+        </PageLink>
+        <PageLink to="templates" className={secondary}>
+          Browse templates
+        </PageLink>
+      </div>
+    </section>
+  )
+}
+
+const footerLink = 'transition-colors hover:text-fg'
+
+export function Welcome({ initialPage }: { initialPage?: Page } = {}) {
   const scroller = useRef<HTMLDivElement>(null)
-  const [page, go] = usePage(scroller)
+  const [page, go] = usePage(scroller, initialPage)
+  const content = {
+    home: <Home onTemplates={() => go('templates')} />,
+    templates: <TemplatesPage />,
+    guide: <BannerSizeGuide />,
+    notFound: <NotFoundPage />,
+  }[page]
   return (
     <div ref={scroller} className="h-full overflow-y-auto bg-app">
-      <Header onHome={() => go('home')} onTemplates={() => go('templates')} />
-      <main>{page === 'home' ? <Home onTemplates={() => go('templates')} /> : <TemplatesPage onHome={() => go('home')} />}</main>
-      <footer className="mx-auto mt-28 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-black/[0.07] px-4 py-8 text-sm text-subtle sm:px-6">
+      <Header />
+      <main>{content}</main>
+      <footer className="mx-auto mt-28 flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-black/[0.07] px-4 py-8 text-sm text-subtle sm:px-6">
         <span className="flex items-center gap-3">
           <Logo className="text-[14px] text-fg" />
           <span>Free and open source. Not affiliated with LinkedIn.</span>
         </span>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-fg">
-          GitHub <ArrowUpRight className="size-3.5" />
-        </a>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <PageLink to="home" className={footerLink}>
+            LinkedIn banner maker
+          </PageLink>
+          <PageLink to="templates" className={footerLink}>
+            Banner templates
+          </PageLink>
+          <PageLink to="guide" className={footerLink}>
+            LinkedIn banner size
+          </PageLink>
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className={`flex items-center gap-1 ${footerLink}`}>
+            GitHub <ArrowUpRight className="size-3.5" />
+          </a>
+        </nav>
       </footer>
     </div>
   )
